@@ -6,6 +6,13 @@ function(xyty_add_dxil_spirv)
     add_subdirectory("${PROJECT_SOURCE_DIR}/3rdparty/dxil-spirv" "${CMAKE_BINARY_DIR}/3rdparty/dxil-spirv" EXCLUDE_FROM_ALL)
     include("${PROJECT_SOURCE_DIR}/cmake/DxilBitcode.cmake")
     xyty_adapt_dxil_bitcode()
+    # The vendored bitcode decoder asserts on malformed input that Xyty reports
+    # as a recoverable error, so its assertions must not abort a debug build.
+    foreach(target dxil-debug dxil-utils bc-decoder llvm-bc glslang-spirv-builder spirv-module dxil-converter dxil-spirv-c-shared dxil-spirv-c-static dxbc-spirv dxbc-spirv-test)
+        if(TARGET ${target})
+            target_compile_definitions(${target} PRIVATE NDEBUG)
+        endif()
+    endforeach()
     if(MSVC)
         foreach(target dxil-debug dxil-utils bc-decoder llvm-bc glslang-spirv-builder spirv-module dxil-converter dxil-spirv-c-shared dxil-spirv-c-static dxbc-spirv dxbc-spirv-test)
             set_property(TARGET ${target} PROPERTY COMPILE_OPTIONS /W3 /GR- /EHs-c- /utf-8)
