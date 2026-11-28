@@ -8,4 +8,4 @@ target_compile_definitions(shader_structured_flow_tests PRIVATE XYTY_LIBRARY_NAM
 set_target_properties(shader_structured_flow_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XYTY_RUNTIME_DIRECTORY}")
 xyty_add_compiler_runtime(shader_structured_flow_tests)
 add_test(NAME shader.structured_flow COMMAND shader_structured_flow_tests)
-set_tests_properties(shader.structured_flow PROPERTIES TIMEOUT 60)
+set_tests_properties(shader.structured_flow PROPERTIES TIMEOUT 60 SKIP_REGULAR_EXPRESSION "${XYTY_VULKAN_SKIP_REGULAR_EXPRESSION}")

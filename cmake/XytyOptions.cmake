@@ -48,7 +48,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         # libstdc++ inlines these checks into vector and copy intrinsics and
         # reports false positives at -O3, so keep them visible but not fatal.
-        target_compile_options(xyty_options INTERFACE -Wno-error=stringop-overflow -Wno-error=stringop-overread)
+        target_compile_options(xyty_options INTERFACE -Wno-error=stringop-overflow -Wno-error=stringop-overread -Wno-error=array-bounds)
     endif()
 endif()
 set(CMAKE_CXX_EXTENSIONS OFF)

@@ -18,7 +18,10 @@ std::basic_string<CharT> Make(std::string_view value) {
 // data is ASCII, so the conversion is lossless for both character types.
 template<class CharT>
 std::string Narrow(const std::basic_string<CharT>& value) {
-    return std::string(value.begin(), value.end());
+    std::string narrowed;
+    narrowed.reserve(value.size());
+    for (const CharT character : value) narrowed.push_back(static_cast<char>(character));
+    return narrowed;
 }
 
 void Require(bool condition, const char* message) {
