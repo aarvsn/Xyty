@@ -23,7 +23,7 @@ bool Available(IrProgram& program, IrValue* value, IrBlock* controller) {
         auto* block = pending[next];
         if (block == definition || !visited.insert(block).second) continue;
         if (block == program.BlockOrder().front() || block->Predecessors().empty()) return false;
-        pending.insert(pending.end(), block->Predecessors().begin(), block->Predecessors().end());
+        for (auto* predecessor : block->Predecessors()) pending.push_back(predecessor);
     }
     return true;
 }

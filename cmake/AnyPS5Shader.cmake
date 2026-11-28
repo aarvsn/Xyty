@@ -33,4 +33,8 @@ function(xyty_add_shader_recompiler)
     xyty_adapt_shader_lane_reads(xyty_shader_recompiler "${PROJECT_SOURCE_DIR}/core/shader/recompiler")
     include("${CMAKE_SOURCE_DIR}/cmake/ShaderGpuBuffers.cmake")
     xyty_adapt_shader_gpu_buffers(xyty_shader_recompiler "${PROJECT_SOURCE_DIR}/core/shader/recompiler")
+    if(MINGW)
+        # The pinned recompiler keeps per-thread state in winpthreads.
+        target_link_libraries(xyty_shader_recompiler PUBLIC pthread)
+    endif()
 endfunction()

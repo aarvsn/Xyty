@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Functions.hpp"
+#include <cstdint>
 #include <span>
 #include <string_view>
 

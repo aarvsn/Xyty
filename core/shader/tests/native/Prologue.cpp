@@ -30,7 +30,7 @@ void CheckNativeHashPrologue() {
         auto compiled = CompileNativeCompute(frontend, state, BufferTests::Target(), {0, 0, 0, 128});
         CheckSpirvValidation(compiled.code);
     }
-    for (std::size_t size = 0; size < 36; size += 4) Reject<std::exception>([&] { NativeFrontend rejected(std::span(bytes).first(size), 32); });
+    for (std::size_t size = 0; size < 36; size += 4) Reject<std::exception>([&] { NativeFrontend rejected{std::span(bytes).first(size), 32}; });
     for (auto selection : {1u, 2u, 3u}) {
         auto variant = bytes;
         Set(variant, 4, words[1] | ((selection & 1) << 16));

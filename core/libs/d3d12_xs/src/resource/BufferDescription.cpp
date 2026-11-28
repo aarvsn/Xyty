@@ -8,6 +8,6 @@ void Xyty::Graphics::ValidateBufferDescription(const D3D12_RESOURCE_DESC1& descr
     if (description.Height != 1 || description.DepthOrArraySize != 1 || description.MipLevels != 1 || description.Format != DXGI_FORMAT_UNKNOWN || description.SampleDesc.Count != 1 || description.SampleDesc.Quality != 0 || description.Layout != D3D12_TEXTURE_LAYOUT_ROW_MAJOR) throw std::invalid_argument("Buffer description is invalid");
     if (description.Alignment != 0 && description.Alignment != PhysicalPageSize) XYTY_NOT_IMPLEMENTED();
     if (description.SamplerFeedbackMipRegion.Width != 0 || description.SamplerFeedbackMipRegion.Height != 0 || description.SamplerFeedbackMipRegion.Depth != 0) throw std::invalid_argument("Buffer cannot have a sampler feedback mip region");
-    constexpr auto allowedFlags = static_cast<std::uint32_t>(D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS | D3D12_RESOURCE_FLAG_DENY_SHADER_RESOURCE) | 0x20000u;
+    constexpr auto allowedFlags = static_cast<std::uint32_t>(D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS) | static_cast<std::uint32_t>(D3D12_RESOURCE_FLAG_DENY_SHADER_RESOURCE) | 0x20000u;
     if ((static_cast<std::uint32_t>(description.Flags) & ~allowedFlags) != 0) XYTY_NOT_IMPLEMENTED();
 }
