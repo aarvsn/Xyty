@@ -1,0 +1,154 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "BUILD_TESTING": "ON",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            }
+        },
+        {
+            "name": "msvc-debug",
+            "inherits": "base",
+            "displayName": "Windows MSVC x64 (Debug)",
+            "generator": "Visual Studio 17 2022",
+            "architecture": "x64"
+        },
+        {
+            "name": "msvc-release",
+            "inherits": "base",
+            "displayName": "Windows MSVC x64 (Release)",
+            "generator": "Visual Studio 17 2022",
+            "architecture": "x64"
+        },
+        {
+            "name": "clang-cl",
+            "inherits": "base",
+            "displayName": "Windows clang-cl x64 (Release)",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "clang-cl",
+                "CMAKE_CXX_COMPILER": "clang-cl"
+            }
+        },
+        {
+            "name": "mingw",
+            "inherits": "base",
+            "displayName": "Windows MinGW-w64 x64 (Release)",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_RC_COMPILER": "windres"
+            }
+        },
+        {
+            "name": "linux-release",
+            "inherits": "base",
+            "displayName": "Linux host tools (Release)",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "linux-cross-mingw",
+            "inherits": "base",
+            "displayName": "Linux to Windows cross build, full runtime (Release)",
+            "generator": "Ninja",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/x86_64-w64-mingw32.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "linux-cross-mingw-tools",
+            "inherits": "linux-cross-mingw",
+            "displayName": "Linux to Windows cross build, tooling and xytyfile.dll only (Release)",
+            "cacheVariables": {
+                "XYTY_BUILD_RUNTIME": "OFF"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "msvc-debug",
+            "configurePreset": "msvc-debug",
+            "configuration": "Debug"
+        },
+        {
+            "name": "msvc-release",
+            "configurePreset": "msvc-release",
+            "configuration": "Release"
+        },
+        {
+            "name": "clang-cl",
+            "configurePreset": "clang-cl"
+        },
+        {
+            "name": "mingw",
+            "configurePreset": "mingw"
+        },
+        {
+            "name": "linux-release",
+            "configurePreset": "linux-release"
+        },
+        {
+            "name": "linux-cross-mingw",
+            "configurePreset": "linux-cross-mingw"
+        },
+        {
+            "name": "linux-cross-mingw-tools",
+            "configurePreset": "linux-cross-mingw-tools"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "msvc-debug",
+            "configurePreset": "msvc-debug",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "msvc-release",
+            "configurePreset": "msvc-release",
+            "configuration": "Release",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "clang-cl",
+            "configurePreset": "clang-cl",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "mingw",
+            "configurePreset": "mingw",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "linux-release",
+            "configurePreset": "linux-release",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ]
+}

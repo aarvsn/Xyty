@@ -12,6 +12,12 @@ function(xyty_add_zydis)
     # such as flexible array members inside its public structures.
     foreach(target Zydis Zydis::Zydis zycore Zycore::Zycore)
         if(TARGET ${target})
+            # Alias targets inherit the properties of their real target and
+            # reject property updates of their own.
+            get_target_property(aliasedTarget ${target} ALIASED_TARGET)
+            if(aliasedTarget)
+                continue()
+            endif()
             get_target_property(interfaceIncludes ${target} INTERFACE_INCLUDE_DIRECTORIES)
             if(interfaceIncludes)
                 set_target_properties(${target} PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${interfaceIncludes}")
