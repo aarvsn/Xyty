@@ -12,7 +12,7 @@ include(cmake/XytyLibrary.cmake)
 # Device backed tests cannot run where no Vulkan loader or adapter exists,
 # which is the case on the Windows runners. Their binaries print the reason,
 # so CTest records those runs as skipped rather than failed.
-set(XYTY_VULKAN_SKIP_REGULAR_EXPRESSION "Vulkan loader:|Vulkan 1.2 is required|No Vulkan adapters are available")
+set(XYTY_VULKAN_SKIP_REGULAR_EXPRESSION "Vulkan loader:|Vulkan 1.2 is required|No Vulkan adapters are available|Create Vulkan instance failed with Vulkan result")
 
 add_subdirectory(3rdparty)
 include(cmake/OpusCompatibility.cmake)

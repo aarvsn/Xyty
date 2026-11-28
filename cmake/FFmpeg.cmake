@@ -27,12 +27,20 @@ function(xyty_add_ffmpeg_component component)
     target_compile_definitions(xyty_ffmpeg_${component} PRIVATE HAVE_AV_CONFIG_H _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
     target_compile_features(xyty_ffmpeg_${component} PRIVATE c_std_11)
     if(MSVC)
-        # Debug configurations carry /RTC1, which rejects /O2.
-        target_compile_options(xyty_ffmpeg_${component} PRIVATE /W0 $<$<NOT:$<CONFIG:Debug>>:/O2>)
+        target_compile_options(xyty_ffmpeg_${component} PRIVATE /W0 /O2)
     else()
         target_compile_options(xyty_ffmpeg_${component} PRIVATE -w -O2)
     endif()
 endfunction()
+
+if(MSVC)
+    # FFmpeg dispatches on ARCH_ and CONFIG_ constants, and the references to
+    # the architectures and assembly kernels that are not built here only
+    # disappear once the optimizer runs, so the components are compiled at /O2
+    # in every configuration. /RTC1 rejects /O2, hence the runtime checks are
+    # dropped for this directory.
+    string(REPLACE "/RTC1" "" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
+endif()
 
 xyty_add_ffmpeg_component(avutil)
 xyty_add_ffmpeg_component(avcodec)
