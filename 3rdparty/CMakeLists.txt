@@ -39,7 +39,11 @@ function(xyty_add_zlib)
     set(ZLIB_BUILD_SHARED OFF CACHE BOOL "" FORCE)
     set(ZLIB_BUILD_STATIC ON CACHE BOOL "" FORCE)
     set(ZLIB_INSTALL OFF CACHE BOOL "" FORCE)
-    set(ZLIB_PREFIX xyty_z_ CACHE STRING "" FORCE)
+    # ZLIB_PREFIX only rewrites the generated zconf.h, which zlib itself and
+    # every consumer bypass in favour of the source tree's copy, so a prefix
+    # renames the archive's symbols without renaming the ones we call.
+    set(ZLIB_PREFIX OFF CACHE STRING "" FORCE)
+    set(ZLIB_CONF_WRITTEN OFF CACHE BOOL "" FORCE)
     add_subdirectory(zlib)
 endfunction()
 

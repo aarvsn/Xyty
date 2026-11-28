@@ -21,7 +21,10 @@ env:
 jobs:
   windows-msvc:
     name: Windows ${{ matrix.name }}
-    runs-on: windows-latest
+    # The presets target the Visual Studio 2022 toolset. windows-latest now
+    # ships VS 2026, whose STL rejects the bundled clang-cl and which no
+    # longer provides the 17 2022 generator.
+    runs-on: windows-2022
     timeout-minutes: 90
     strategy:
       fail-fast: false
