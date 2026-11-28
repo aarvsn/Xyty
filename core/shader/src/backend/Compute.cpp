@@ -1,0 +1,40 @@
+#include <xyty/shader/ComputeCompiler.hpp>
+#include "Validation.hpp"
+#include "Bindings.hpp"
+#include "WaveControl.hpp"
+#include "Spanned.hpp"
+#include "choices/Choice.hpp"
+#include "reductions/Optimize.hpp"
+#include <spirv/unified1/spirv.hpp>
+#include <algorithm>
+#include <limits>
+
+Xyty::Shader::ComputeCompilation Xyty::Shader::CompileCompute(ShaderRecompiler::IrProgram& program, const ShaderRecompiler::ShaderComputeInputInfo& input, const ShaderRecompiler::SpirvTargetOptions& target, const ShaderRecompiler::BindingLayout& layout) {
+    using namespace ShaderRecompiler;
+    if (program.Resources().stage != IrShaderStage::Unknown && program.Resources().stage != IrShaderStage::Compute) throw std::invalid_argument("Compute compilation received a different shader stage");
+    if (input.waveSize != 32 && input.waveSize != 64) throw std::invalid_argument("Compute wave size is invalid");
+    if (input.hostSubgroupSize != target.subgroupSize) throw std::invalid_argument("Compute input and target subgroup sizes do not match");
+    auto spanned = UsesSpannedWave(input, target);
+    if (input.waveSize == 64 && input.hostSubgroupSize == 32 && !spanned) ValidateWave64Control(program, input);
+    if (std::ranges::any_of(input.threadsNum, [](auto size) { return size == 0; })) throw std::invalid_argument("Compute workgroup dimensions must be nonzero");
+    if (input.ldsSizeDwords > std::numeric_limits<std::uint32_t>::max() / 4) throw std::invalid_argument("Compute shared memory size overflows its byte representation");
+    if (program.Resources().srtPlanComplete || program.Resources().resourceTrackingComplete || program.Metadata().shaderInfoComplete || program.Metadata().bindingLayoutComplete) throw std::logic_error("Compute compilation requires an unplanned program");
+
+    program.Resources().stage = IrShaderStage::Compute;
+    program.SetWaveSize(input.waveSize);
+    auto stageInput = input;
+    auto sharedBytes = program.Info().sharedMemoryBytes;
+    if (sharedBytes % 4 != 0 || (input.ldsSizeDwords != 0 && input.ldsSizeDwords * 4 < sharedBytes)) throw std::invalid_argument("Compute shared memory is smaller than the declared allocations or is not word aligned");
+    if (stageInput.ldsSizeDwords == 0) stageInput.ldsSizeDwords = sharedBytes / 4;
+    program.Info().sharedMemoryBytes = program.Metadata().splitState ? stageInput.ldsSizeDwords * 4 : 0;
+    if (program.Info().scratchDwords != 0 && input.scratchSizeDwords != 0 && program.Info().scratchDwords != input.scratchSizeDwords) throw std::invalid_argument("Local storage and compute scratch sizes do not match");
+    if (program.Info().scratchDwords == 0) program.Info().scratchDwords = input.scratchSizeDwords;
+    ShaderStageInputInfo stage{nullptr, nullptr, &stageInput};
+    ComputeCompilation result;
+    result.bindings = PrepareShaderBindings(program, stage, target, layout);
+    result.code = SpirvEmitter{}.Emit(program, stage, result.bindings, target, &result.info);
+    if (spanned && (!result.info.fullSubgroups || result.info.anySubgroupSize != target.spannedAnySubgroup)) throw std::runtime_error("Spanned compute compilation produced an incompatible invocation layout");
+    ValidateSpirv(result.code, target.vulkanVersion);
+    if (OptimizeWaveReductions(result.code, input, target)) ValidateSpirv(result.code, target.vulkanVersion);
+    return result;
+}

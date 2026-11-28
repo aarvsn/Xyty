@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Submodule archives are large; keep fetches shallow where the revision
+  # allows it.
+  GIT_SUBMODULE_STRATEGY: recursive
+
+jobs:
+  windows-msvc:
+    name: Windows ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MSVC Debug
+            configure: msvc-debug
+            build: msvc-debug
+            test: msvc-debug
+          - name: MSVC Release
+            configure: msvc-release
+            build: msvc-release
+            test: msvc-release
+            artifact: msvc
+          - name: clang-cl Release
+            configure: clang-cl
+            build: clang-cl
+            test: clang-cl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure
+        run: cmake --preset ${{ matrix.configure }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.build }}
+      - name: Test
+        run: ctest --preset ${{ matrix.test }} --no-tests=error
+      - name: Package runtime
+        if: matrix.artifact != ''
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/${{ matrix.configure }}/bin/Release/* -DestinationPath Xyty-${{ github.sha }}-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        if: matrix.artifact != ''
+        with:
+          name: Xyty-${{ matrix.artifact }}-windows-x64
+          path: Xyty-${{ github.sha }}-windows-x64.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  windows-mingw:
+    name: Windows MinGW-w64
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Configure
+        run: cmake --preset mingw
+      - name: Build
+        run: cmake --build --preset mingw
+      - name: Test
+        run: ctest --preset mingw --no-tests=error
+      - name: Package runtime
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/mingw/bin/* -DestinationPath Xyty-${{ github.sha }}-mingw-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Xyty-mingw-windows-x64
+          path: Xyty-${{ github.sha }}-mingw-x64.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.compiler }} (host tools)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ${{ matrix.compiler == 'clang' && 'clang' || '' }}
+      - name: Configure
+        run: cmake --preset linux-release
+        env:
+          CC: ${{ matrix.compiler == 'clang' && 'clang' || 'gcc' }}
+          CXX: ${{ matrix.compiler == 'clang' && 'clang++' || 'g++' }}
+      - name: Build
+        run: cmake --build --preset linux-release
+      - name: Test
+        run: ctest --preset linux-release --no-tests=error
+
+  linux-cross:
+    name: Linux cross-compile (MinGW-w64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build g++-mingw-w64-x86-64
+      # The cross job proves the Windows target builds from Linux. Tests for
+      # the same code run natively in the linux and windows-msvc jobs; running
+      # them here as well would only add a Wine dependency.
+      - name: Configure
+        run: cmake --preset linux-cross-mingw-tools
+      - name: Build
+        run: cmake --build --preset linux-cross-mingw-tools

@@ -1,0 +1,18 @@
+LIBRARY xmem
+EXPORTS
+    XMemAlloc
+    XMemAllocDefault
+    XMemAllocatePhysicalPages
+    XMemFree
+    XMemFreeDefault
+    XMemFreePhysicalPages
+    XMemGetWorkingSetStatistics
+    XMemIsToolsMemAvailable
+    XMemRegisterGraphicsMemoryConfiguration
+    XMemMapPhysicalPages
+    XMemMapPhysicalPagesScatter
+    XMemTransferMemory
+    XMemVirtualAlloc
+    XMemVirtualQuery
+    XytyAcquirePhysicalPages
+    XytyAcquireMappedPhysicalPages
