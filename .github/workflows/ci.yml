@@ -58,7 +58,7 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path build/${{ matrix.configure }}/bin/Release/* -DestinationPath Xyty-${{ github.sha }}-windows-x64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.artifact != ''
         with:
           name: Xyty-${{ matrix.artifact }}-windows-x64
@@ -95,7 +95,7 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path build/mingw/bin/* -DestinationPath Xyty-${{ github.sha }}-mingw-x64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Xyty-mingw-windows-x64
           path: Xyty-${{ github.sha }}-mingw-x64.zip
