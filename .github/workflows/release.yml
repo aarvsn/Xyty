@@ -33,7 +33,7 @@ jobs:
           if ($tag -eq "") { $tag = "dev" }
           Compress-Archive -Path build/msvc-release/bin/Release/* -DestinationPath "Xyty-$tag-windows-x64.zip"
           Get-FileHash "Xyty-$tag-windows-x64.zip" -Algorithm SHA256 | Format-List
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Xyty-windows-x64
           path: Xyty-*-windows-x64.zip
